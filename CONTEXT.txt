@@ -450,9 +450,10 @@ client/ — React app (ESM)
 client/public/ — served as-is
 -----------------------------
 
-  f1-car-transformed.glb
-      The 3D F1 car (2.8 MB, Draco-compressed, about 1.6M triangles in three
-      meshes merged by material)
+  f1-car-lite.glb
+      The 3D F1 car (0.5 MB, Draco-compressed, about 200k triangles in three
+      meshes merged by material). A simplified copy of Abu Saif's model
+      (CC BY 4.0; credited by f1/ModelCredit.jsx and in the README)
 
   draco/
       three's prebuilt Draco decoder (draco_decoder.js/.wasm,
@@ -840,6 +841,14 @@ Components (components/)
       MODEL_URL, FIT, Draco decoder path, wheelsOf() and paintedBodyOf()
       (cached mesh splitting, shared with the landing car)
 
+  f1/modelBytes.js
+      Downloads the GLB and carries on after a dropped or stalled connection
+      (HTTP Range); its progress shows on the home page's HUD. Vitest
+
+  f1/ModelCredit.jsx
+      The car model's CC BY 4.0 credit, on the auth pages and the home page's
+      finale
+
   f1/carPaint.js
       Shared MeshPhysicalMaterials: crimson clearcoat paint and carbon metal
 
@@ -906,7 +915,7 @@ Components (components/)
 
   landing/RaceCar.jsx, GhostCar.jsx, CarFX.jsx
       The GLB car on rails (sprung body, steering, rolling wheels); the ghost
-      as about 75k points sampled from the model; trails, sparks and air
+      as about 93k points sampled from the model; trails, sparks and air
       streaks
 
   landing/PostFX.jsx

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
+import { carDownload, fetchModel } from "./modelBytes";
 
 /* ══════════════════════════════════════════════════════════════
    carGeometry — what the F1 GLB needs before it can be posed.
@@ -7,24 +8,27 @@ import { useGLTF } from "@react-three/drei";
    home page's race car (landing/RaceCar.jsx).
 
    ── What the model actually contains ──────────────────────────
-   f1-car-transformed.glb has THREE meshes, merged by MATERIAL and
+   f1-car-lite.glb has THREE meshes, merged by MATERIAL and
    not by part:
 
-     FRONT NOSE_Carbon Fiber - Twill_0   1,352,043 tris  (main body)
-     Body122_Carbon Fiber - Plain_0        143,959 tris  (aero section)
-     Body387_Rubber - Weathered_0          125,762 tris  (all four tyres)
+     FRONT NOSE_Carbon Fiber - Twill_0     146,658 tris  (main body)
+     Body122_Carbon Fiber - Plain_0         11,749 tris  (aero section)
+     Body387_Rubber - Weathered_0           43,026 tris  (all four tyres)
 
    So there is no separate wheel, halo or wing node to grab:
    splitWheels() cuts the single rubber mesh into four, and
    splitBodyByHub() separates the rims and uprights (which live
    inside the body mesh) from the paintable bodywork.
 
-   Both walk well over a million triangles, so the results are
-   cached per source geometry: the two pages, and a remount of
-   either, pay for the split once.
+   Both walk every triangle of their mesh, so the results are cached
+   per source geometry: the two pages, and a remount of either, pay
+   for the split once.
+
+   It is Abu Saif's model (CC BY 4.0, see ModelCredit), simplified
+   from 1.6M triangles to these with its surface kept within 1 mm.
    ══════════════════════════════════════════════════════════════ */
 
-export const MODEL_URL = "/f1-car-transformed.glb";
+export const MODEL_URL = "/f1-car-lite.glb";
 
 /* The model is Draco-compressed, and the decoder now comes from this
    site (public/draco/, copied from three's examples/jsm/libs/draco/gltf)
@@ -33,6 +37,36 @@ export const MODEL_URL = "/f1-car-transformed.glb";
    decode locally, and 2.5 s on a first visit. Set here, once, before any
    page asks for the model. */
 useGLTF.setDecoderPath("/draco/");
+
+/* drei's loader with its one-shot download swapped for fetchModel's,
+   which survives dropped connections. Parsing, Draco decoding,
+   nodes/materials and Suspense all work as before. */
+function resumable(loader) {
+  loader.load = (url, onLoad, _onProgress, onError) => {
+    const { manager } = loader; // drei's useProgress listens here
+    const fail = (error) => {
+      carDownload.state = "failed";
+      manager.itemError(url);
+      manager.itemEnd(url);
+      onError(error);
+      /* Forget the failure, so the next page that wants the car tries again. */
+      setTimeout(() => useGLTF.clear(url), 1000);
+    };
+    const done = (gltf) => {
+      carDownload.state = "ready";
+      onLoad(gltf);
+      manager.itemEnd(url);
+    };
+    manager.itemStart(url);
+    fetchModel(url)
+      .then((data) => loader.parse(data, "/", done, fail))
+      .catch(fail);
+  };
+}
+
+/** The car model. Every page loads it through here, so it is fetched once. */
+export const useCarModel = () => useGLTF(MODEL_URL, undefined, undefined, resumable);
+useCarModel.preload = () => useGLTF.preload(MODEL_URL, undefined, undefined, resumable);
 
 /* Model-space bounds, read straight out of the GLB's accessors. The car
    is authored ~100x too big, Y-up-along-its-length, and off-origin. */
@@ -124,7 +158,7 @@ function splitWheels(geometry) {
 
    They are still separable geometrically: the hardware sits inside a
    cylinder around each hub (the axle runs along the model's X axis).
-   Rather than duplicate 687k vertices, this reorders the index buffer so
+   Rather than duplicate the vertices, this reorders the index buffer so
    bodywork triangles come first, then adds two draw groups over shared
    attributes — group 0 takes the paint, group 1 the dark metal. */
 function splitBodyByHub(geometry, hubs) {

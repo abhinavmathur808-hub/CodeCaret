@@ -12,6 +12,7 @@ A typing simulator for code. Race real C++, Python and JavaScript snippets again
 - [Testing and CI](#testing-and-ci)
 - [Security](#security)
 - [API overview](#api-overview)
+- [Credits](#credits)
 
 ## Stack
 
@@ -167,3 +168,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs all
 | Tracks | `GET /api/snippets/:id/leaderboard` (its P1 is the track record), `/:id/ghost` |
 | Standings | `GET /api/leaderboard/standings?board=peak\|rating\|weekly`, `/global` |
 | Health | `GET /health` (200 with MongoDB up, 503 without) |
+
+## Credits
+
+- **3D car:** [NEW F1 CAR 2026 NEW CAR](https://sketchfab.com/3d-models/new-f1-car-2026-new-car-a5bd945a823e43ea958edb930548bd3b) by Abu Saif on Sketchfab, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made: the mesh is simplified (about 1.6 million to 200,000 triangles) and re-compressed with Draco.

@@ -152,7 +152,7 @@ const Studio = memo(function Studio() {
   );
 });
 
-/* Stands in for the car while its 2.8MB model is on its way, so the
+/* Stands in for the car while its model is on its way, so the
    paint's program — clearcoat over physical, the heaviest on the stage —
    is built with everything else rather than when the car arrives.
    Position and normal only, like the model's own meshes: the program
@@ -373,7 +373,7 @@ export default memo(function StageCanvas({
         resolution={512}
       />
 
-      {/* useGLTF suspends while the 2.8MB model loads. If it never
+      {/* useGLTF suspends while the model loads. If it never
           arrives, the circuit and plinth stay on without it. */}
       <StageBoundary what="car model">
         <Suspense fallback={null}>

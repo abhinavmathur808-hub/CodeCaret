@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef } from "react";
 import { Link } from "react-router-dom";
 import BrandLogo from "../BrandLogo";
+import ModelCredit from "../f1/ModelCredit";
 import { PANEL_FADE as FADE, QUOTES, SECTIONS } from "./content";
 import { smoothstep } from "./trackLayout";
 
@@ -104,6 +105,7 @@ function Finale({ sec, signedIn }) {
             Already racing? <Link to="/signin">Sign in</Link>
           </p>
         )}
+        <ModelCredit className="lp-credit mt-3 max-md:mt-2" style={{ "--i": 4 }} />
       </div>
     </div>
   );

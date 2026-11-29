@@ -148,6 +148,7 @@ export default function LandingPage() {
   const [sceneFailed, setSceneFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(0);
+  const [carSettled, setCarSettled] = useState(false); // in, or given up on
   const show3D = webgl && !sceneFailed;
 
   /* ── Theme accent → the page's CSS (the scene syncs its own) ─── */
@@ -160,7 +161,7 @@ export default function LandingPage() {
   }, []);
 
   /* Never strand the visitor behind the loader: if the model is slow
-     (or its decoder is blocked) the circuit shows without it. */
+     the circuit shows while it finishes (the lights' label says so). */
   useEffect(() => {
     if (!show3D) return undefined;
     const id = setTimeout(() => setReady(true), 15000);
@@ -354,18 +355,23 @@ export default function LandingPage() {
     autopilot.current = null;
   }, []);
 
-  /* Once the circuit is up, fetch the simulator's code in the
-     background, so "Start racing" opens it straight away. Not on a
-     metered connection that asked to save data. */
+  /* Once the car is in, fetch the simulator's code in the
+     background, so "Start racing" opens it straight away. Not before:
+     on a slow connection it would compete with the model. Not on a
+     metered connection that asked to save data either. */
   useEffect(() => {
-    if (!(ready || !show3D) || navigator.connection?.saveData) return undefined;
+    if (!(carSettled || !show3D) || navigator.connection?.saveData) return undefined;
     const id = setTimeout(() => {
       import("./TestTypingSandbox").catch(() => {});
     }, 1500);
     return () => clearTimeout(id);
-  }, [ready, show3D]);
+  }, [carSettled, show3D]);
 
-  const onSceneReady = useCallback(() => setReady(true), []);
+  /* The scene calls this once the car is on it, or has failed to load. */
+  const onSceneReady = useCallback(() => {
+    setReady(true);
+    setCarSettled(true);
+  }, []);
   const onSceneFail = useCallback(() => setSceneFailed(true), []);
 
   return (

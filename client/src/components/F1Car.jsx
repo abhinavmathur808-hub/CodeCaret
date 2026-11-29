@@ -1,20 +1,19 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { FIT, MODEL_URL, paintedBodyOf, wheelsOf } from "./f1/carGeometry";
+import { FIT, paintedBodyOf, useCarModel, wheelsOf } from "./f1/carGeometry";
 import { carMetal, carPaint } from "./f1/carPaint";
 
 /* ══════════════════════════════════════════════════════════════
    F1Car — GLTF car that assembles itself as the form is filled.
 
    ── What the model actually contains ──────────────────────────
-   f1-car-transformed.glb has THREE meshes, merged by MATERIAL and
+   f1-car-lite.glb has THREE meshes, merged by MATERIAL and
    not by part:
 
-     FRONT NOSE_Carbon Fiber - Twill_0   1,352,043 tris  (main body)
-     Body122_Carbon Fiber - Plain_0        143,959 tris  (aero section)
-     Body387_Rubber - Weathered_0          125,762 tris  (all four tyres)
+     FRONT NOSE_Carbon Fiber - Twill_0     146,658 tris  (main body)
+     Body122_Carbon Fiber - Plain_0         11,749 tris  (aero section)
+     Body387_Rubber - Weathered_0           43,026 tris  (all four tyres)
 
    So there is no separate halo or wing node to grab. Two consequences:
 
@@ -71,7 +70,7 @@ export default function F1Car({
   launching = false,
   reduced = false,
 }) {
-  const { nodes, materials } = useGLTF(MODEL_URL);
+  const { nodes, materials } = useCarModel();
   const gl = useThree((s) => s.gl);
   const get = useThree((s) => s.get);
 
@@ -90,7 +89,7 @@ export default function F1Car({
   const aeroMesh = nodes["Body122_Carbon_Fiber_-_Plain_0"];
   const rubberMesh = nodes["Body387_Rubber_-_Weathered_0"];
 
-  /* 125k triangles, so do this once and keep it. */
+  /* 43k triangles, so do this once and keep it. */
   const wheels = useMemo(
     () => (rubberMesh ? wheelsOf(rubberMesh.geometry) : []),
     [rubberMesh]
@@ -182,7 +181,7 @@ export default function F1Car({
   return (
     /* skipReflection: the wet track's mirror pass leaves the car out. Its
        reflection would sit under the plinth where nothing can see it, and
-       at ~1.6M triangles it is most of the cost of drawing the scene twice. */
+       at ~200k triangles it is a cost the second pass can do without. */
     <group ref={master} userData={{ skipReflection: true }}>
       {/* +90° about Y points the car's length down the X axis, so it
           launches nose-first. Flip the sign if it drives off backwards. */}
@@ -239,4 +238,4 @@ export default function F1Car({
   );
 }
 
-useGLTF.preload(MODEL_URL);
+useCarModel.preload();

@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import BrandLogo from "../BrandLogo";
+import { carDownload } from "../f1/modelBytes";
 import { LIGHT } from "./lapStore";
 import { RADIO, SECTIONS, SECTORS, quoteAt } from "./content";
 import { ghostLead, ghostVisibility } from "./choreography";
@@ -152,10 +153,12 @@ export default function Hud({ ref, signedIn, onJump, onStop }) {
         if (e.root) e.root.dataset.phase = v;
       });
 
-      /* Start lights. */
-      set("light", lap.light, (v) => {
-        if (e.lights) e.lights.dataset.state = v;
-        if (e.lightLabel) e.lightLabel.textContent = LIGHT[v].label;
+      /* Start lights. On a slow connection the car can still be on its
+         way after the loader lifts: the label says so until it is in. */
+      const loading = carDownload.state === "loading" ? Math.floor(carDownload.progress * 100) : null;
+      set("light", `${lap.light} ${loading}`, () => {
+        if (e.lights) e.lights.dataset.state = lap.light;
+        if (e.lightLabel) e.lightLabel.textContent = loading === null ? LIGHT[lap.light].label : `Car loading ${loading}%`;
       });
 
       /* Speed, gear, shift lights. */
@@ -236,6 +239,9 @@ export default function Hud({ ref, signedIn, onJump, onStop }) {
         }
       }
       set("radioOn", lap.time < r.until && !quoteAt(lap.s), (on) => e.radio && (e.radio.dataset.on = on ? "1" : "0"));
+      /* Which column the copy card is in, so the radio can keep out of it. */
+      const card = SECTIONS.find((sec) => (sec.hero || lap.s >= sec.at[0]) && lap.s <= sec.at[1]);
+      set("radioCard", card?.side ?? "", (side) => e.radio && (e.radio.dataset.card = side));
     },
   }));
 

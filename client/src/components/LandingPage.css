@@ -740,6 +740,40 @@
   transform: none;
 }
 
+/* The radio keeps out of the copy card's column (Hud says which one):
+   across from a left-hand card it moves to the right, clear of the
+   chapter rail. Under the centred finale card it drops to sit above
+   the dash. */
+.lp-radio[data-card="left"] {
+  left: auto;
+  right: 108px; /* past the rail's curve of dots */
+  width: min(340px, calc(100vw - 6vw - 644px)); /* 520px card + gaps */
+}
+
+.lp-radio[data-card="left"]:not([data-on="1"]) {
+  transform: translate3d(12px, 0, 0);
+}
+
+.lp-radio[data-card="center"] {
+  top: auto;
+  bottom: 172px;
+  /* No wider than the space beside the 660px finale card. */
+  width: max(180px, min(340px, calc((100vw - 660px) / 2 - clamp(16px, 2.6vw, 36px) - 8px)));
+}
+
+/* Too narrow for a card and the radio side by side: bottom right,
+   where the minimap has already stepped out. */
+@media (max-width: 999.98px) {
+  .lp-radio,
+  .lp-radio[data-card] {
+    top: auto;
+    right: 12px;
+    bottom: 68px;
+    left: auto;
+    width: 260px;
+  }
+}
+
 .lp-radio-head {
   display: flex;
   align-items: center;
@@ -2016,8 +2050,17 @@
   }
 
   .lp-finale-note {
-    margin-top: 8px;
+    margin-top: 6px;
     font-size: 15px;
+  }
+
+  /* Room for the model credit at the foot of the last card. */
+  .lp-card-finale {
+    padding-bottom: 12px;
+  }
+
+  .lp-credit {
+    margin-top: 4px;
   }
 }
 
@@ -2204,6 +2247,15 @@
 
   .lp-finale-note {
     margin-top: 6px;
+  }
+
+  /* "Your seat is ready." on one line, to fit the model credit. */
+  .lp-card-finale .lp-title em {
+    display: inline;
+  }
+
+  .lp-credit {
+    margin-top: 4px;
   }
 }
 

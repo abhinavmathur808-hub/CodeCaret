@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus } from "lucide-react";
 import BrandLogo from "../BrandLogo";
+import ModelCredit from "./ModelCredit";
 import StageBoundary from "./StageBoundary";
 
 /* The canvas and everything in it — three.js, the circuit, the car —
@@ -163,6 +164,7 @@ export default function CarStage({
           OrbitControls. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-6 pt-16 sm:p-8 sm:pt-20">
         {children}
+        <ModelCredit className="mt-4 max-md:mt-2" />
       </div>
     </section>
   );

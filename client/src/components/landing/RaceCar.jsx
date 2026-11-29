@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { FIT, MODEL_URL, paintedBodyOf, wheelsOf } from "../f1/carGeometry";
+import { FIT, paintedBodyOf, useCarModel, wheelsOf } from "../f1/carGeometry";
 import { ACCENT, PAINT, onAccent } from "./accent";
 import { lap } from "./lapStore";
 import { rig } from "./rig";
@@ -24,7 +23,7 @@ import { rig } from "./rig";
 const ROLL_CENTRE = 0.3; // metres: the body pivots here, not at the road
 
 export default function RaceCar() {
-  const { nodes, materials } = useGLTF(MODEL_URL);
+  const { nodes, materials } = useCarModel();
   const body = nodes["FRONT_NOSE_Carbon_Fiber_-_Twill_0"];
   const aero = nodes["Body122_Carbon_Fiber_-_Plain_0"];
   const rubber = nodes["Body387_Rubber_-_Weathered_0"];
@@ -153,4 +152,4 @@ export function CarLights() {
   );
 }
 
-useGLTF.preload(MODEL_URL);
+useCarModel.preload();

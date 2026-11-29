@@ -1,8 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { FIT, MODEL_URL } from "../f1/carGeometry";
+import { FIT, useCarModel } from "../f1/carGeometry";
 import { lap } from "./lapStore";
 import { rig } from "./rig";
 import { DISPLAY, canvasTexture } from "./textures";
@@ -11,10 +10,10 @@ import { DISPLAY, canvasTexture } from "./textures";
    GhostCar — the ghost lap, drawn as light.
 
    Your personal best comes back as a second caret on the typing
-   page; out here it is a second car made of ~75,000 points sampled
+   page; out here it is a second car made of ~93,000 points sampled
    from the real model's own vertices, in timing-screen purple (a
    personal best is a purple lap). Points, not a second copy of the
-   1.6M-triangle mesh: a fraction of the cost, and it reads as a
+   mesh: a fraction of the cost, and it reads as a
    replay rather than a rival.
    ══════════════════════════════════════════════════════════════ */
 
@@ -31,14 +30,18 @@ function toCarFrame() {
   return m.multiply(fit);
 }
 
+/* Up to a set number of points from each mesh, spread evenly through
+   its vertices, so the ghost's brightness does not hang on how finely
+   the model is cut. A mesh with fewer vertices gives all of them. */
 function sample(geometries) {
   const m = toCarFrame();
   const v = new THREE.Vector3();
   const out = [];
-  for (const [geometry, every] of geometries) {
+  for (const [geometry, points] of geometries) {
     const pos = geometry.attributes.position;
+    const every = Math.max(1, pos.count / points);
     for (let i = 0; i < pos.count; i += every) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(m);
+      v.fromBufferAttribute(pos, Math.floor(i)).applyMatrix4(m);
       out.push(v.x, v.y, v.z);
     }
   }
@@ -71,13 +74,13 @@ function labelTexture() {
 }
 
 export default function GhostCar() {
-  const { nodes } = useGLTF(MODEL_URL);
+  const { nodes } = useCarModel();
   const geometry = useMemo(
     () =>
       sample([
-        [nodes["FRONT_NOSE_Carbon_Fiber_-_Twill_0"].geometry, 9],
-        [nodes["Body122_Carbon_Fiber_-_Plain_0"].geometry, 5],
-        [nodes["Body387_Rubber_-_Weathered_0"].geometry, 7],
+        [nodes["FRONT_NOSE_Carbon_Fiber_-_Twill_0"].geometry, 76000],
+        [nodes["Body122_Carbon_Fiber_-_Plain_0"].geometry, 14600],
+        [nodes["Body387_Rubber_-_Weathered_0"].geometry, 9000],
       ]),
     [nodes]
   );

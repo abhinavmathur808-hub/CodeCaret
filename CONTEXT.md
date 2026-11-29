@@ -192,7 +192,7 @@ Generated, vendored and binary files are described by group. Everything else is 
 
 | Path | Purpose |
 |---|---|
-| `f1-car-transformed.glb` | The 3D F1 car (2.8 MB, Draco-compressed, about 1.6M triangles in three meshes merged by material) |
+| `f1-car-lite.glb` | The 3D F1 car (0.5 MB, Draco-compressed, about 200k triangles in three meshes merged by material). A simplified copy of Abu Saif's model (CC BY 4.0; credited by `f1/ModelCredit.jsx` and in the README) |
 | `draco/` | three's prebuilt Draco decoder (`draco_decoder.js/.wasm`, `draco_wasm_wrapper.js`), vendored. Loaded from `/draco/` |
 | `logo.png`, `logo-mark.png` | Wordmark (the mark has its paper knocked out to alpha) |
 | `favicon-32/64.png`, `apple-touch-icon.png`, `icon-192/512.png`, `icon-maskable-512.png` | Icons |
@@ -308,6 +308,8 @@ Generated, vendored and binary files are described by group. Everything else is 
 | `f1/Pedestal.jsx` | Display plinth with canvas-drawn deck and HUD rings, sized from the car's bounds |
 | `f1/trackPeople.jsx`, `f1/circuitParts.jsx`, `f1/circuitKit.js` | Figures, flags, marshal posts and TV cameras; `Matte`, `ProxyCar` and `Instances` helpers; layout constants, team colours and canvas/texture helpers (`makeCanvas`, `mulberry32`) |
 | `f1/carGeometry.js` | `MODEL_URL`, `FIT`, Draco decoder path, `wheelsOf()` and `paintedBodyOf()` (cached mesh splitting, shared with the landing car) |
+| `f1/modelBytes.js` | Downloads the GLB and carries on after a dropped or stalled connection (HTTP Range); its progress shows on the home page's HUD. Vitest |
+| `f1/ModelCredit.jsx` | The car model's CC BY 4.0 credit, on the auth pages and the home page's finale |
 | `f1/carPaint.js` | Shared `MeshPhysicalMaterial`s: crimson clearcoat paint and carbon metal |
 | `f1/theme.js` | Auth-scene constants (colours, camera, zoom range, floor height, telemetry channel states) |
 | `f1/chrome.jsx`, `f1/TelemetryField.jsx` | Panel furniture (grid, corner marks, readout header, segment meter) and the "telemetry channel" form field |
@@ -322,7 +324,7 @@ Generated, vendored and binary files are described by group. Everything else is 
 | `landing/rig.js` | Per-frame pose of the car, ghost, camera and lamp from `lap` (no allocations) |
 | `landing/choreography.js` | Ghost-car script for the "beat the ghost" stretch |
 | `landing/TrackMeshes.jsx`, `Gantries.jsx`, `SetPieces.jsx`, `World.jsx` | Swept track deck with faked floodlight pooling in shaders; start, sector, DRS and finish gantries (fireworks); holographic feature installations; sky, city, floor and drifting code glyphs |
-| `landing/RaceCar.jsx`, `GhostCar.jsx`, `CarFX.jsx` | The GLB car on rails (sprung body, steering, rolling wheels); the ghost as about 75k points sampled from the model; trails, sparks and air streaks |
+| `landing/RaceCar.jsx`, `GhostCar.jsx`, `CarFX.jsx` | The GLB car on rails (sprung body, steering, rolling wheels); the ghost as about 93k points sampled from the model; trails, sparks and air streaks |
 | `landing/PostFX.jsx` | EffectComposer: render → UnrealBloom → custom lens (radial blur, chromatic aberration, vignette, grain) → output → FXAA |
 | `landing/Hud.jsx`, `landing/Sections.jsx` | HTML HUD (lights, speed and gear, lap clock, sectors, minimap, radio, chapter menu) and copy panels (all in the DOM for accessibility and SEO; driven by a `--v` CSS variable; off-screen panels are `inert`) |
 | `landing/holo.js`, `textures.js`, `accent.js`, `themeAccent.js` | Hologram shader plumbing; canvas-drawn textures (fonts and logo loaded first); scene accent uniforms that follow the theme (light themes keep the brand red); reading the accent from CSS without importing three.js |
